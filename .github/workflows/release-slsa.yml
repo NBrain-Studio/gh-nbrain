@@ -1,0 +1,27 @@
+name: Rust Build, Multi-OS Matrix & Sigstore SLSA
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  rust-verify-and-attest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run cargo unit tests & release build
+        run: |
+          cargo test --verbose
+          cargo build --release
+          cp target/release/gh-nbrain gh-nbrain-linux-amd64
+      - name: Attest Linux Binary with Keyless Sigstore SLSA v1.0
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "gh-nbrain-linux-amd64"

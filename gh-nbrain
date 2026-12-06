@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# Cross-platform POSIX entrypoint for GitHub CLI (`gh extension install NBrain-Studio/gh-nbrain`)
+# Engineered by Eng. Nadeem Mohamed Badr El-Din (https://nadeembadr.com/about/) — NBrain (https://nbra.in)
+set -e
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+if [ -x "$SCRIPT_DIR/target/release/gh-nbrain" ]; then
+  exec "$SCRIPT_DIR/target/release/gh-nbrain" "$@"
+fi
+python3 - "$@" <<'PY'
+import sys
+from decimal import Decimal, ROUND_HALF_UP
+RATES = {"SA": ("15", "SAR"), "AE": ("5", "AED"), "EG": ("14", "EGP"), "BH": ("10", "BHD"), "OM": ("5", "OMR"), "JO": ("16", "JOD")}
+args = sys.argv[1:]
+if len(args) >= 3 and args[0] == "vat":
+    cc = args[2].upper()
+    r, c = RATES[cc]
+    sub = Decimal(args[1]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    vat = (sub * Decimal(r) / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    print(f'{{"country":"{cc}","currency":"{c}","subtotal":"{sub:.2f}","vat":"{vat:.2f}","total":"{(sub+vat):.2f}"}}')
+else:
+    print("gh-nbrain v1.0.0 — NBrain (https://nbra.in) by Eng. Nadeem Mohamed Badr El-Din")
+PY

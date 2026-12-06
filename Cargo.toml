@@ -1,0 +1,13 @@
+[package]
+name = "gh-nbrain"
+version = "1.0.0"
+edition = "2021"
+authors = ["Eng. Nadeem Mohamed Badr El-Din <support@nbra.in>"]
+description = "Official GitHub CLI extension (gh nbrain) for MENA E-Invoicing (ZATCA/PINT-AE/ETA), Saudi ID Luhn, Android 16KB ELF64 & Trojan Source Arabic Bidi security auditing by NBrain (nbra.in)"
+license = "MIT"
+repository = "https://github.com/NBrain-Studio/gh-nbrain"
+homepage = "https://nbra.in"
+
+[[bin]]
+name = "gh-nbrain"
+path = "src/main.rs"
